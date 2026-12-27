@@ -5,10 +5,9 @@
 struct Particle
 {
     int particleID;
-
-    float particleMass;
     float density;
     float radius;
+    float mass;
 
     glm::vec2 position;
     glm::vec2 velocity;

@@ -15,11 +15,12 @@ void ParticleSystem::initialize(
     {
         particles[i].particleID = i + 1;
 
-        particles[i].particleMass = randomiser.genrand(1.0f, 10.0f);
         particles[i].density = randomiser.genrand(1.0f, 10.0f);
         particles[i].radius = randomiser.genrand(1.0f, 10.0f);
-
+        
         float radius = particles[i].radius;
+
+        particles[i].mass = particles[i].density * (22.0f/7.0f) * radius * radius;
 
         particles[i].position = glm::vec2(
             randomiser.genrand(radius, width - radius),

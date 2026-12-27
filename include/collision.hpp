@@ -71,15 +71,12 @@ inline void resolvePenetration(
     const CollisionInfo& info
 )
 {
-    // Equal-mass positional correction.
-    glm::vec2 correction =
-        info.normal * (info.penetration * 0.5f);
+    float totalmass = a.mass + b.mass;
+    float ashare = a.mass/totalmass;
+    float bshare = b.mass/totalmass;
 
-    // Move A opposite to normal.
-    a.position -= correction;
-
-    // Move B along normal.
-    b.position += correction;
+    a.position -= info.normal * (info.penetration * bshare);
+    b.position += info.normal * (info.penetration * ashare);
 }
 
 // ==================================================
@@ -109,15 +106,17 @@ inline void resolveCollision(
     if (velocityAlongNormal > 0.0f)
         return;
 
+    float inversemasssum = (1.0f/a.mass)+(1.0f/b.mass);
+
     // Equal masses, assuming unit mass for both.
     float impulseMagnitude =
-        -(1.0f + restitution) * velocityAlongNormal / 2.0f;
+        -(1.0f + restitution) * velocityAlongNormal / inversemasssum;
 
     // Calculate impulse vector.
     glm::vec2 impulse =
         impulseMagnitude * info.normal;
 
     // Apply impulse.
-    a.velocity -= impulse;
-    b.velocity += impulse;
+    a.velocity -= impulse/a.mass;
+    b.velocity += impulse/b.mass;
 }
