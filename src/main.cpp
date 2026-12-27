@@ -93,8 +93,7 @@ int run(int count)
     int steps = 0;
 
     while (
-        !renderer.shouldClose() &&
-        frameCount < totalFrames
+        !renderer.shouldClose() && (!BENCHMARKMODE || frameCount < totalFrames) 
     )
     {
         auto frameStart = Clock::now();
@@ -140,47 +139,6 @@ int run(int count)
                 particle.position.y +=
                     particle.velocity.y * world.dt;
 
-                // Right wall.
-                if (particle.position.x + particle.radius
-                    >= WORLD_WIDTH)
-                {
-                    particle.position.x =
-                        WORLD_WIDTH - particle.radius;
-
-                    particle.velocity.x =
-                        -std::abs(particle.velocity.x);
-                }
-
-                // Left wall.
-                if (particle.position.x - particle.radius <= 0)
-                {
-                    particle.position.x =
-                        particle.radius;
-
-                    particle.velocity.x =
-                        std::abs(particle.velocity.x);
-                }
-
-                // Top wall.
-                if (particle.position.y + particle.radius
-                    >= WORLD_HEIGHT)
-                {
-                    particle.position.y =
-                        WORLD_HEIGHT - particle.radius;
-
-                    particle.velocity.y =
-                        -std::abs(particle.velocity.y);
-                }
-
-                // Bottom wall.
-                if (particle.position.y - particle.radius <= 0)
-                {
-                    particle.position.y =
-                        particle.radius;
-
-                    particle.velocity.y =
-                        std::abs(particle.velocity.y);
-                }
             }
 
             auto movementEnd = Clock::now();
@@ -242,7 +200,51 @@ int run(int count)
                     }
                 }
             }
+            for (auto& particle : particles)
+            {
+                
+                // Right wall.
+                if (particle.position.x + particle.radius
+                    >= WORLD_WIDTH)
+                {
+                    particle.position.x =
+                        WORLD_WIDTH - particle.radius;
 
+                    particle.velocity.x =
+                        -std::abs(particle.velocity.x);
+                }
+
+                // Left wall.
+                if (particle.position.x - particle.radius <= 0)
+                {
+                    particle.position.x =
+                        particle.radius;
+
+                    particle.velocity.x =
+                        std::abs(particle.velocity.x);
+                }
+
+                // Top wall.
+                if (particle.position.y + particle.radius
+                    >= WORLD_HEIGHT)
+                {
+                    particle.position.y =
+                        WORLD_HEIGHT - particle.radius;
+
+                    particle.velocity.y =
+                        -std::abs(particle.velocity.y);
+                }
+
+                // Bottom wall.
+                if (particle.position.y - particle.radius <= 0)
+                {
+                    particle.position.y =
+                        particle.radius;
+
+                    particle.velocity.y =
+                        std::abs(particle.velocity.y);
+                }
+            }
             auto collisionEnd = Clock::now();
 
             collisionTime +=
@@ -327,7 +329,7 @@ int run(int count)
 
         frameCount++;
         
-        if (frameCount > WARMUP_FRAMES)
+        if (BENCHMARKMODE && frameCount > WARMUP_FRAMES)
         {
             stats.totalcollsions += collisionCount;
             stats.totalChecks += checks;
@@ -358,15 +360,11 @@ int run(int count)
     // ==========================================
     // PRINT BENCHMARK REPORT
     // ==========================================
-
+    if(BENCHMARKMODE)
+    {
     stats.print(particles.size());
-
-    // ==========================================
-    // EXPORT FRAME-BY-FRAME DATA
-    // ==========================================
-
     exportDiagnostics(diagnostics, count);
-
+    }
     // ==========================================
     // CLEANUP
     // ==========================================

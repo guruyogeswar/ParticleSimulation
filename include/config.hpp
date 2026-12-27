@@ -15,3 +15,5 @@ constexpr double SIM_SPEED = 5.0;
 
 // Set to false to benchmark without collisions.
 constexpr bool ENABLE_COLLISIONS = true;
+
+constexpr bool BENCHMARKMODE = false;
