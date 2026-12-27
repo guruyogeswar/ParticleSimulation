@@ -21,6 +21,8 @@ add_executable(My2DWorld
     include/renderer.hpp
     src/renderer.cpp
     include/collision.hpp
+    src/spatialGrid.cpp
+    include/spatialGrid.hpp
 )
 
 target_include_directories(My2DWorld PRIVATE

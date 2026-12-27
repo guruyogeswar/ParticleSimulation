@@ -1,7 +1,8 @@
 #include "particles.hpp"
 #include <iostream>
-
+#include <glm/glm.hpp>
 using namespace std;
+using namespace glm;
 
 void particle()
 {

@@ -27,11 +27,11 @@ void ParticleSystem::initialize(
         );
 
         particles[i].velocity = glm::vec2(
-            randomiser.genrand(-1.0f, 1.0f),
-            randomiser.genrand(-1.0f, 1.0f)
+            randomiser.genrand(-60.0f, 60.0f),
+            randomiser.genrand(-60.0f, 60.0f)
         );
 
-        particles[i].acceleration = glm::vec2(0.0f, 0.0f);
+        particles[i].acceleration = glm::vec2(0.0f, -9.8f);
     }
 }
 

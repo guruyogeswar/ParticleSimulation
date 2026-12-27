@@ -1,2 +1,4 @@
 *.csv
 /build
+/.megamemory
+notes.txt

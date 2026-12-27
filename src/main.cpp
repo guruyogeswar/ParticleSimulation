@@ -19,6 +19,7 @@
 #include "world.hpp"
 #include "renderer.hpp"
 #include "collision.hpp"
+#include "spatialGrid.hpp"
 
 using Clock = std::chrono::steady_clock;
 
@@ -64,6 +65,8 @@ struct PerformanceStats
     std::vector<double> renderingTimes;
     std::vector<double> presentationTimes;
     std::vector<double> frameTimes;
+    long long totalcollsions = 0;
+    long long totalChecks = 0;
 
     void record(
         double events,
@@ -176,6 +179,16 @@ struct PerformanceStats
         std::cout
             << "Collisions      : "
             << (ENABLE_COLLISIONS ? "Enabled" : "Disabled")
+            << '\n';
+
+        std::cout
+            << "TotalCollsions  : "
+            << totalcollsions
+            << '\n';
+
+        std::cout
+            << "Checks per frame: "
+            << totalChecks / static_cast<long long>(frameTimes.size())
             << '\n';
 
         std::cout
@@ -312,10 +325,14 @@ int run(int count)
     auto& particles =
         particleSystem.getParticles();
 
+    SpatialGrid grid(1280,720,20);
+    std::vector<int> nearby;
+
     std::cout
         << "\n\n========================================\n"
         << "Starting test: "
         << count << " particles\n"
+        << "no of total particles in grid:" << grid.countParticles() << '\n' 
         << "========================================\n";
 
     // ------------------------------------------
@@ -367,17 +384,17 @@ int run(int count)
         {
             // Update velocity.
             particle.velocity.x +=
-                particle.acceleration.x;
+                particle.acceleration.x * world.dt;
 
             particle.velocity.y +=
-                particle.acceleration.y;
+                particle.acceleration.y * world.dt;
 
             // Update position.
             particle.position.x +=
-                particle.velocity.x;
+                particle.velocity.x * world.dt;
 
             particle.position.y +=
-                particle.velocity.y;
+                particle.velocity.y * world.dt;
 
             // Right wall.
             if (particle.position.x + particle.radius
@@ -436,19 +453,29 @@ int run(int count)
         auto collisionStart = Clock::now();
 
         int collisionCount = 0;
+        long long checks = 0;
 
         if (ENABLE_COLLISIONS)
         {
             CollisionInfo info;
 
-            for (std::size_t i = 0; i < particles.size(); i++)
+            grid.clear();
+            for(std::size_t i = 0; i < particles.size(); i++)
             {
-                for (
-                    std::size_t j = i + 1;
-                    j < particles.size();
-                    j++
-                )
+                grid.insert(i,particles[i].position);
+            }
+
+            for (int i =0; i<static_cast<int>(particles.size());i++)
+            {
+                grid.getNearby(particles[i].position,nearby);
+
+                for(int j : nearby)
                 {
+                    if(j<=i)
+                        continue;
+
+                    checks++;
+
                     if (
                         checkCollision(
                             particles[i],
@@ -457,20 +484,20 @@ int run(int count)
                         )
                     )
                     {
-                        collisionCount++;
+                    collisionCount++;
 
-                        resolvePenetration(
-                            particles[i],
-                            particles[j],
-                            info
-                        );
+                    resolvePenetration(
+                        particles[i],
+                        particles[j],
+                        info
+                    );
 
-                        resolveCollision(
-                            particles[i],
-                            particles[j],
-                            info
-                        );
-                    }
+                    resolveCollision(
+                        particles[i],
+                        particles[j],
+                        info
+                    );
+                }
                 }
             }
         }
@@ -544,9 +571,12 @@ int run(int count)
         // ======================================
 
         frameCount++;
-
+        
         if (frameCount > WARMUP_FRAMES)
         {
+            stats.totalcollsions += collisionCount;
+            stats.totalChecks += checks;
+
             stats.record(
                 eventTime,
                 simulationTime,
@@ -615,6 +645,9 @@ int main()
 
     std::cout
         << "\nAll benchmark tests completed!\n";
+
+
+    
 
     return 0;
 }
